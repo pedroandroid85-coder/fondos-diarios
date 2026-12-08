@@ -1,0 +1,33 @@
+name: Generar 5 Fondos Diarios
+
+on:
+  schedule:
+    # Se ejecuta todos los días a las 12:00 UTC (6:00 AM hora de México)
+    - cron: '0 12 * * *'
+  workflow_dispatch: # Permite ejecutarlo manualmente con un botón
+
+permissions:
+  contents: write
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Ejecutar generador de 5 fondos
+        run: python generar_fondos.py
+
+      - name: Guardar fondos en GitHub
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "Bot Fondos"
+          git add .
+          git commit -m "Nuevos 5 fondos generados automáticamente" || exit 0
+          git push
